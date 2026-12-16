@@ -34,7 +34,33 @@
         <tomcat.version>11.0.30</tomcat.version>
         <postgresql.version>42.7.15</postgresql.version>
         <commons-codec.version>1.23.0</commons-codec.version>
+        <jackson-bom.version>3.1.10</jackson-bom.version>
     </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <!-- Objenesis security update -->
+            <dependency>
+                <groupId>org.objenesis</groupId>
+                <artifactId>objenesis</artifactId>
+                <version>3.6</version>
+            </dependency>
+
+            <!-- Exclude unmaintained Android JSON implementation -->
+            <dependency>
+                <groupId>org.skyscreamer</groupId>
+                <artifactId>jsonassert</artifactId>
+                <version>${jsonassert.version}</version>
+                <exclusions>
+                    <exclusion>
+                        <groupId>com.vaadin.external.google</groupId>
+                        <artifactId>android-json</artifactId>
+                    </exclusion>
+                </exclusions>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
     <dependencies>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -119,6 +145,13 @@
         <dependency>
             <groupId>org.testcontainers</groupId>
             <artifactId>testcontainers-postgresql</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- JSON implementation for integration testing -->
+        <dependency>
+            <groupId>org.json</groupId>
+            <artifactId>json</artifactId>
+            <version>20260814</version>
             <scope>test</scope>
         </dependency>
     </dependencies>
