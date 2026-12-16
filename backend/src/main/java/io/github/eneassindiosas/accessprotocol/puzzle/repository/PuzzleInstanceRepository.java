@@ -3,6 +3,7 @@ package io.github.eneassindiosas.accessprotocol.puzzle.repository;
 import io.github.eneassindiosas.accessprotocol.puzzle.entity.PuzzleInstance;
 import io.github.eneassindiosas.accessprotocol.puzzle.entity.PuzzleStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.jspecify.annotations.NullMarked;
 
 import java.util.List;
 import java.util.Optional;
@@ -11,6 +12,7 @@ import java.util.UUID;
 /**
  * Provides access to generated puzzle phases and session progression.
  */
+@NullMarked
 public interface PuzzleInstanceRepository
         extends JpaRepository<PuzzleInstance, UUID> {
 

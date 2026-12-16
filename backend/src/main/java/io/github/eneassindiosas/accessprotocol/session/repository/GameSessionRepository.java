@@ -3,6 +3,7 @@ package io.github.eneassindiosas.accessprotocol.session.repository;
 import io.github.eneassindiosas.accessprotocol.session.entity.GameSession;
 import io.github.eneassindiosas.accessprotocol.session.entity.SessionStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.jspecify.annotations.NullMarked;
 
 import java.util.List;
 import java.util.Optional;
@@ -11,6 +12,7 @@ import java.util.UUID;
 /**
  * Provides session lookup and campaign-level session queries.
  */
+@NullMarked
 public interface GameSessionRepository
         extends JpaRepository<GameSession, UUID> {
 
