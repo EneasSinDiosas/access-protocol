@@ -2,13 +2,15 @@ package io.github.eneassindiosas.accessprotocol.invitation.entity;
 
 import io.github.eneassindiosas.accessprotocol.campaign.entity.Campaign;
 import jakarta.persistence.*;
+import org.jspecify.annotations.Nullable;
 
 import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 
 /**
- * Represents a time-limited, revocable invitation to a campaign.
+ * Represents a reusable, revocable invitation to a campaign,
+ * with either temporary or permanent validity.
  * Only the token hash is persisted, never the original token.
  */
 @Entity
@@ -35,11 +37,15 @@ public class Invitation {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
-    @Column(name = "expires_at", nullable = false)
-    private Instant expiresAt;
+    /**
+     * Null indicates a permanent invitation that remains valid
+     * until explicitly revoked.
+     */
+    @Column(name = "expires_at")
+    private @Nullable Instant expiresAt;
 
     @Column(name = "revoked_at")
-    private Instant revokedAt;
+    private @Nullable Instant revokedAt;
 
     protected Invitation() {
     }
@@ -47,11 +53,11 @@ public class Invitation {
     public Invitation(
             Campaign campaign,
             byte[] tokenHash,
-            Instant expiresAt
+            @Nullable Instant expiresAt
     ) {
         this.campaign = Objects.requireNonNull(campaign);
         this.createdAt = Instant.now();
-        this.expiresAt = Objects.requireNonNull(expiresAt);
+        this.expiresAt = expiresAt;
 
         if (tokenHash == null || tokenHash.length != 32) {
             throw new IllegalArgumentException(
@@ -59,7 +65,7 @@ public class Invitation {
             );
         }
 
-        if (!expiresAt.isAfter(createdAt)) {
+        if (expiresAt != null && !expiresAt.isAfter(createdAt)) {
             throw new IllegalArgumentException(
                     "Expiration date must be after creation date."
             );
@@ -77,7 +83,7 @@ public class Invitation {
 
         return revokedAt == null
                 && !instant.isBefore(createdAt)
-                && instant.isBefore(expiresAt);
+                && (expiresAt == null || instant.isBefore(expiresAt));
     }
 
     /**
@@ -102,11 +108,11 @@ public class Invitation {
         return createdAt;
     }
 
-    public Instant getExpiresAt() {
+    public @Nullable Instant getExpiresAt() {
         return expiresAt;
     }
 
-    public Instant getRevokedAt() {
+    public @Nullable Instant getRevokedAt() {
         return revokedAt;
     }
 }

@@ -19,6 +19,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
 import java.time.Instant;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -61,6 +62,41 @@ class InvitationServiceIntegrationTests {
 
         assertEquals(firstAccess.getId(), secondAccess.getId());
         assertEquals(campaign.getId(), secondAccess.getCampaign().getId());
+    }
+
+    @Test
+    void shouldSupportPermanentInvitations() {
+        Campaign campaign = createPrivateCampaign(true);
+
+        IssuedInvitation issuedInvitation =
+                invitationService.createInvitation(
+                        campaign.getId(),
+                        null
+                );
+
+        assertNull(issuedInvitation.expiresAt());
+
+        entityManager.flush();
+        entityManager.clear();
+
+        Invitation invitation = invitationService.resolveInvitation(
+                issuedInvitation.token()
+        );
+
+        assertNull(invitation.getExpiresAt());
+
+        Instant futureDate = Instant.now().plus(Duration.ofDays(3650));
+
+        assertTrue(invitation.isUsableAt(futureDate));
+
+        invitationService.revokeInvitation(invitation.getId());
+
+        assertThrows(
+                AccessDeniedException.class,
+                () -> invitationService.resolveInvitation(
+                        issuedInvitation.token()
+                )
+        );
     }
 
     @Test
