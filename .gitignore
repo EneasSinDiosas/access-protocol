@@ -155,16 +155,3 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
-
-# Java and Maven
-target/
-*.class
-
-# IntelliJ IDEA
-.idea/
-*.iml
-*.ipr
-*.iws
-
-# Angular CLI cache
-.angular/cache/
