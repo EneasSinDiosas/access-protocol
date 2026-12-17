@@ -39,23 +39,26 @@ class FirewallEscapeEngineTests {
     }
 
     @Test
-    void shouldGenerateDifferentPuzzlesAcrossSeeds() {
-        Set<GeneratedPuzzle> puzzles = new HashSet<>();
+    void shouldGenerateDifferentPublicPuzzlesAcrossSeeds() {
+        Set<Map<String, Object>> publicPuzzles = new HashSet<>();
 
         for (long seed = 0; seed < 20; seed++) {
-            puzzles.add(
-                    engine.generate(
-                            new PuzzleContext(
-                                    seed,
-                                    Difficulty.NORMAL,
-                                    2,
-                                    Map.of()
-                            )
+            GeneratedPuzzle generated = engine.generate(
+                    new PuzzleContext(
+                            seed,
+                            Difficulty.NORMAL,
+                            2,
+                            Map.of()
                     )
             );
+
+            publicPuzzles.add(generated.puzzlePayload());
         }
 
-        assertTrue(puzzles.size() > 1);
+        assertTrue(
+                publicPuzzles.size() > 1,
+                "Different seeds must produce different public puzzles."
+        );
     }
 
     @Test
@@ -109,7 +112,7 @@ class FirewallEscapeEngineTests {
 
                 assertEquals(expectedKeys, keys.size());
 
-                assertTrue(traps.size() >= 1);
+                assertFalse(traps.isEmpty());
                 assertTrue(traps.size() <= maximumTraps);
 
                 assertEquals(keys.size(), new HashSet<>(keys).size());
