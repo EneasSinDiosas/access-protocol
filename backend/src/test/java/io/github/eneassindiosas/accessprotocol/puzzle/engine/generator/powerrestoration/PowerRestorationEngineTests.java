@@ -384,6 +384,69 @@ class PowerRestorationEngineTests {
         );
     }
 
+    @Test
+    void shouldRotateSingleConnectionClockwise() {
+        assertEquals(
+                0b0010,
+                CircuitBoard.rotateClockwise(0b0001, 1)
+        );
+
+        assertEquals(
+                0b0100,
+                CircuitBoard.rotateClockwise(0b0010, 1)
+        );
+
+        assertEquals(
+                0b1000,
+                CircuitBoard.rotateClockwise(0b0100, 1)
+        );
+
+        assertEquals(
+                0b0001,
+                CircuitBoard.rotateClockwise(0b1000, 1)
+        );
+    }
+
+    @Test
+    void shouldRotateMultipleConnectionsCorrectly() {
+        assertEquals(
+                0b1001,
+                CircuitBoard.rotateClockwise(0b1001, 0)
+        );
+
+        assertEquals(
+                0b0011,
+                CircuitBoard.rotateClockwise(0b1001, 1)
+        );
+
+        assertEquals(
+                0b0110,
+                CircuitBoard.rotateClockwise(0b1001, 2)
+        );
+
+        assertEquals(
+                0b1100,
+                CircuitBoard.rotateClockwise(0b1001, 3)
+        );
+    }
+
+    @Test
+    void shouldRestoreOriginalMaskAfterCompleteRotation() {
+        for (int mask = 1; mask <= 0b1111; mask++) {
+            int rotated = mask;
+
+            for (int turn = 0; turn < 4; turn++) {
+                rotated = CircuitBoard.rotateClockwise(rotated, 1);
+            }
+
+            assertEquals(
+                    mask,
+                    rotated,
+                    "Four clockwise rotations must restore the original mask."
+            );
+        }
+    }
+
     private GeneratedPuzzle generateTestPuzzle() {
         return engine.generate(
                 new PuzzleContext(
@@ -440,4 +503,6 @@ class PowerRestorationEngineTests {
 
         return rotations;
     }
+
+
 }
