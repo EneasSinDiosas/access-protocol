@@ -33,7 +33,6 @@ public class GameSession {
             name = "session_token_hash",
             nullable = false,
             unique = true,
-            updatable = false,
             columnDefinition = "bytea"
     )
     private byte[] sessionTokenHash;
@@ -165,6 +164,41 @@ public class GameSession {
                     "Only sessions in progress can change their lifecycle state."
             );
         }
+    }
+
+    /**
+     * Replaces the session credential without changing game progression.
+     * The previous credential becomes invalid after persistence.
+     */
+    public void rotateAccessCredential(
+            byte[] newTokenHash,
+            Instant newAccessExpiresAt
+    ) {
+        if (status == SessionStatus.ABANDONED) {
+            throw new IllegalStateException(
+                    "Abandoned sessions cannot be recovered."
+            );
+        }
+
+        if (newTokenHash == null || newTokenHash.length != 32) {
+            throw new IllegalArgumentException(
+                    "Session token hash must contain exactly 32 bytes."
+            );
+        }
+
+        Objects.requireNonNull(newAccessExpiresAt);
+
+        Instant now = Instant.now();
+
+        if (!newAccessExpiresAt.isAfter(now)) {
+            throw new IllegalArgumentException(
+                    "The new expiration date must be in the future."
+            );
+        }
+
+        this.sessionTokenHash = newTokenHash.clone();
+        this.accessExpiresAt = newAccessExpiresAt;
+        this.lastActivityAt = now;
     }
 
     public UUID getId() {

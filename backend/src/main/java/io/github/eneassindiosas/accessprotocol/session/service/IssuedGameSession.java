@@ -1,5 +1,7 @@
 package io.github.eneassindiosas.accessprotocol.session.service;
 
+import org.jspecify.annotations.NonNull;
+
 import java.time.Instant;
 import java.util.UUID;
 
@@ -13,7 +15,7 @@ public record IssuedGameSession(
 ) {
 
     @Override
-    public String toString() {
+    public @NonNull String toString() {
         return "IssuedGameSession[sessionId=" + sessionId
                 + ", token=REDACTED"
                 + ", accessExpiresAt=" + accessExpiresAt + "]";

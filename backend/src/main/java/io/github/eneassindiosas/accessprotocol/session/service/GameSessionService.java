@@ -6,11 +6,13 @@ import io.github.eneassindiosas.accessprotocol.campaign.service.CampaignService;
 import io.github.eneassindiosas.accessprotocol.invitation.entity.Invitation;
 import io.github.eneassindiosas.accessprotocol.invitation.service.InvitationService;
 import io.github.eneassindiosas.accessprotocol.security.token.OpaqueTokenService;
+import io.github.eneassindiosas.accessprotocol.session.dto.PrivateSessionSummary;
 import io.github.eneassindiosas.accessprotocol.session.entity.Difficulty;
 import io.github.eneassindiosas.accessprotocol.session.entity.GameSession;
 import io.github.eneassindiosas.accessprotocol.session.entity.SessionStatus;
 import io.github.eneassindiosas.accessprotocol.session.repository.GameSessionRepository;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
@@ -19,10 +21,12 @@ import org.springframework.transaction.annotation.Transactional;
 import java.security.SecureRandom;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Comparator;
+import java.util.List;
 import java.util.UUID;
 
 /**
- * Creates and authorizes game sessions for both public
+ * Creates, authorizes and recovers game sessions for public
  * and invitation-based campaigns.
  */
 @Service
@@ -90,7 +94,7 @@ public class GameSessionService {
     @Transactional
     public IssuedGameSession startPrivateSession(
             String invitationToken,
-            String playerAlias,
+            @Nullable String playerAlias,
             Difficulty difficulty
     ) {
         Invitation invitation = invitationService.resolveInvitation(
@@ -108,7 +112,6 @@ public class GameSessionService {
     /**
      * Authorizes access to an existing session without exposing
      * whether an unauthorized session exists.
-     *
      * Completed sessions remain accessible for reward retrieval.
      */
     @Transactional(readOnly = true)
@@ -146,10 +149,86 @@ public class GameSessionService {
         return session;
     }
 
+    /**
+     * Lists recoverable sessions associated with a valid invitation,
+     * ordered by their most recent activity.
+     */
+    @Transactional(readOnly = true)
+    public List<PrivateSessionSummary> listPrivateSessions(
+            String invitationToken
+    ) {
+        Invitation invitation = invitationService.resolveInvitation(
+                invitationToken
+        );
+
+        return gameSessionRepository
+                .findAllByInvitation_Id(invitation.getId())
+                .stream()
+                .filter(session ->
+                        session.getStatus() != SessionStatus.ABANDONED
+                )
+                .sorted(
+                        Comparator.comparing(GameSession::getLastActivityAt)
+                                .reversed()
+                )
+                .map(session -> new PrivateSessionSummary(
+                        session.getId(),
+                        session.getPlayerAlias(),
+                        session.getDifficulty(),
+                        session.getStatus(),
+                        session.getLastActivityAt()
+                ))
+                .toList();
+    }
+
+    /**
+     * Recovers a private session using its associated invitation,
+     * rotating the session credential without resetting game progress.
+     */
+    @Transactional
+    public IssuedGameSession resumePrivateSession(
+            String invitationToken,
+            UUID sessionId
+    ) {
+        Invitation invitation = invitationService.resolveInvitation(
+                invitationToken
+        );
+
+        if (sessionId == null) {
+            throw new AccessDeniedException(INVALID_SESSION);
+        }
+
+        GameSession session = gameSessionRepository
+                .findByIdAndInvitation_Id(
+                        sessionId,
+                        invitation.getId()
+                )
+                .orElseThrow(() ->
+                        new AccessDeniedException(INVALID_SESSION)
+                );
+
+        if (session.getStatus() == SessionStatus.ABANDONED) {
+            throw new AccessDeniedException(INVALID_SESSION);
+        }
+
+        String newToken = tokenService.generateToken();
+
+        session.rotateAccessCredential(
+                tokenService.hash(newToken),
+                Instant.now().plus(accessTtl)
+        );
+
+        return new IssuedGameSession(
+                session.getId(),
+                newToken,
+                session.getAccessExpiresAt()
+        );
+    }
+
     private IssuedGameSession createSession(
             Campaign campaign,
-            Invitation invitation,
-            String playerAlias,
+            @Nullable Invitation invitation,
+            @Nullable String playerAlias,
             Difficulty difficulty
     ) {
         if (difficulty == null) {
@@ -179,7 +258,9 @@ public class GameSessionService {
         );
     }
 
-    private String normalizeAlias(String playerAlias) {
+    private @Nullable String normalizeAlias(
+            @Nullable String playerAlias
+    ) {
         if (playerAlias == null || playerAlias.isBlank()) {
             return null;
         }

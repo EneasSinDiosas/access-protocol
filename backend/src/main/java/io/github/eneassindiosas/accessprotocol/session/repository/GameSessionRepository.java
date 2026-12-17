@@ -3,7 +3,9 @@ package io.github.eneassindiosas.accessprotocol.session.repository;
 import io.github.eneassindiosas.accessprotocol.session.entity.GameSession;
 import io.github.eneassindiosas.accessprotocol.session.entity.SessionStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.jspecify.annotations.NullMarked;
+import jakarta.persistence.LockModeType;
 
 import java.util.List;
 import java.util.Optional;
@@ -24,4 +26,10 @@ public interface GameSessionRepository
     );
 
     List<GameSession> findAllByInvitation_Id(UUID invitationId);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<GameSession> findByIdAndInvitation_Id(
+            UUID id,
+            UUID invitationId
+    );
 }
