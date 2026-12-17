@@ -210,10 +210,10 @@ class PersistenceIntegrationTests {
         assertEquals(invitation.getId(), loadedInvitation.getId());
         assertEquals(session.getId(), loadedSession.getId());
 
-        assertEquals(
-                loadedInvitation.getId(),
-                loadedSession.getInvitation().getId()
-        );
+        Invitation sessionInvitation = loadedSession.getInvitation();
+
+        assertNotNull(sessionInvitation);
+        assertEquals(loadedInvitation.getId(), sessionInvitation.getId());
 
         assertEquals(Difficulty.NORMAL, loadedSession.getDifficulty());
         assertEquals(SessionStatus.IN_PROGRESS, loadedSession.getStatus());

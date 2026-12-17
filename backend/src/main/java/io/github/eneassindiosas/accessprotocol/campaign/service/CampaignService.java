@@ -5,11 +5,13 @@ import io.github.eneassindiosas.accessprotocol.campaign.entity.Campaign;
 import io.github.eneassindiosas.accessprotocol.campaign.entity.CampaignVisibility;
 import io.github.eneassindiosas.accessprotocol.campaign.repository.CampaignRepository;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Provides public campaign discovery and access resolution.
@@ -41,7 +43,7 @@ public class CampaignService {
      * Resolves an active public campaign for session creation.
      * Private campaigns must be resolved through invitation validation.
      */
-    public Campaign requirePublicCampaign(String slug) {
+    public Campaign requirePublicCampaign(@Nullable String slug) {
         if (slug == null || slug.isBlank() || slug.length() > 80) {
             throw new AccessDeniedException(CAMPAIGN_UNAVAILABLE);
         }
@@ -58,7 +60,10 @@ public class CampaignService {
 
     private PublicCampaignSummary toPublicSummary(Campaign campaign) {
         return new PublicCampaignSummary(
-                campaign.getSlug(),
+                Objects.requireNonNull(
+                        campaign.getSlug(),
+                        "Public campaigns must have a slug."
+                ),
                 campaign.getName(),
                 campaign.getThemeKey(),
                 campaign.getGenerationMode()

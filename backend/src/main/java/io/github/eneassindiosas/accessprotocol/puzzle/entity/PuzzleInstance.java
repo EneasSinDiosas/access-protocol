@@ -6,6 +6,7 @@ import io.github.eneassindiosas.accessprotocol.session.entity.GameSession;
 import jakarta.persistence.*;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
+import org.jspecify.annotations.Nullable;
 
 import java.time.Instant;
 import java.util.Collections;
@@ -69,7 +70,7 @@ public class PuzzleInstance {
     private Instant createdAt;
 
     @Column(name = "solved_at")
-    private Instant solvedAt;
+    private @Nullable Instant solvedAt;
 
     protected PuzzleInstance() {
     }
@@ -185,7 +186,7 @@ public class PuzzleInstance {
         return createdAt;
     }
 
-    public Instant getSolvedAt() {
+    public @Nullable Instant getSolvedAt() {
         return solvedAt;
     }
 }
