@@ -237,9 +237,8 @@ public class DataReconstructionEngine implements PuzzleEngine {
             int index,
             boolean expected
     ) {
-        boolean firstValue = formula == Formula.INVERTED_XOR
-                ? !expected
-                : expected;
+        boolean firstValue =
+                (formula == Formula.INVERTED_XOR) != expected;
 
         layers.get(0).set(index, firstValue);
         layers.get(1).set(index, false);
