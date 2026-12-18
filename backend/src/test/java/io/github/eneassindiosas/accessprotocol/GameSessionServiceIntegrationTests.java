@@ -4,6 +4,7 @@ import io.github.eneassindiosas.accessprotocol.campaign.entity.Campaign;
 import io.github.eneassindiosas.accessprotocol.campaign.entity.CampaignVisibility;
 import io.github.eneassindiosas.accessprotocol.campaign.entity.GenerationMode;
 import io.github.eneassindiosas.accessprotocol.campaign.repository.CampaignRepository;
+import io.github.eneassindiosas.accessprotocol.invitation.entity.Invitation;
 import io.github.eneassindiosas.accessprotocol.invitation.service.InvitationService;
 import io.github.eneassindiosas.accessprotocol.invitation.service.IssuedInvitation;
 import io.github.eneassindiosas.accessprotocol.session.dto.PrivateSessionSummary;
@@ -26,6 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Objects;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -55,7 +57,7 @@ class GameSessionServiceIntegrationTests {
         Campaign campaign = createPublicCampaign();
 
         IssuedGameSession issued = gameSessionService.startPublicSession(
-                campaign.getSlug(),
+                Objects.requireNonNull(campaign.getSlug()),
                 "Test player",
                 Difficulty.EASY
         );
@@ -103,10 +105,13 @@ class GameSessionServiceIntegrationTests {
         assertEquals(Difficulty.NORMAL, firstSession.getDifficulty());
         assertEquals(Difficulty.HARD, secondSession.getDifficulty());
 
-        assertEquals(
-                firstSession.getInvitation().getId(),
-                secondSession.getInvitation().getId()
-        );
+        Invitation firstInvitation = firstSession.getInvitation();
+        Invitation secondInvitation = secondSession.getInvitation();
+
+        assertNotNull(firstInvitation);
+        assertNotNull(secondInvitation);
+
+        assertEquals(firstInvitation.getId(), secondInvitation.getId());
     }
 
     @Test
@@ -114,13 +119,13 @@ class GameSessionServiceIntegrationTests {
         Campaign campaign = createPublicCampaign();
 
         IssuedGameSession first = gameSessionService.startPublicSession(
-                campaign.getSlug(),
+                Objects.requireNonNull(campaign.getSlug()),
                 "First player",
                 Difficulty.NORMAL
         );
 
         IssuedGameSession second = gameSessionService.startPublicSession(
-                campaign.getSlug(),
+                Objects.requireNonNull(campaign.getSlug()),
                 "Second player",
                 Difficulty.NORMAL
         );
@@ -139,7 +144,7 @@ class GameSessionServiceIntegrationTests {
         Campaign campaign = createPublicCampaign();
 
         IssuedGameSession issued = gameSessionService.startPublicSession(
-                campaign.getSlug(),
+                Objects.requireNonNull(campaign.getSlug()),
                 "Test player",
                 Difficulty.NORMAL
         );
@@ -193,7 +198,7 @@ class GameSessionServiceIntegrationTests {
         Campaign campaign = createPublicCampaign();
 
         IssuedGameSession issued = gameSessionService.startPublicSession(
-                campaign.getSlug(),
+                Objects.requireNonNull(campaign.getSlug()),
                 "Test player",
                 Difficulty.NORMAL
         );

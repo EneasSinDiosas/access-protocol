@@ -1,6 +1,7 @@
 package io.github.eneassindiosas.accessprotocol.campaign.entity;
 
 import jakarta.persistence.*;
+import org.jspecify.annotations.Nullable;
 
 import java.time.Instant;
 import java.util.Objects;
@@ -34,7 +35,7 @@ public class Campaign {
      * Must remain null for private campaigns.
      */
     @Column(unique = true, length = 80)
-    private String slug;
+    private @Nullable String slug;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
@@ -80,7 +81,7 @@ public class Campaign {
      */
     public Campaign(
             String name,
-            String slug,
+            @Nullable String slug,
             CampaignVisibility visibility,
             GenerationMode generationMode,
             String themeKey
@@ -144,7 +145,7 @@ public class Campaign {
         return name;
     }
 
-    public String getSlug() {
+    public @Nullable String getSlug() {
         return slug;
     }
 

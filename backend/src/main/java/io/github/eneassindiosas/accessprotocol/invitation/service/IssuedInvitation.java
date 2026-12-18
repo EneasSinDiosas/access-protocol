@@ -1,5 +1,7 @@
 package io.github.eneassindiosas.accessprotocol.invitation.service;
 
+import org.jspecify.annotations.Nullable;
+
 import java.time.Instant;
 import java.util.UUID;
 
@@ -9,7 +11,7 @@ import java.util.UUID;
 public record IssuedInvitation(
         UUID invitationId,
         String token,
-        Instant expiresAt
+        @Nullable Instant expiresAt
 ) {
 
     @Override

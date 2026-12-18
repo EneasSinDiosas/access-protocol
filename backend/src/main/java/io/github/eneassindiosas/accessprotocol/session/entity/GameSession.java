@@ -4,6 +4,7 @@ import io.github.eneassindiosas.accessprotocol.campaign.entity.Campaign;
 import io.github.eneassindiosas.accessprotocol.campaign.entity.CampaignVisibility;
 import io.github.eneassindiosas.accessprotocol.invitation.entity.Invitation;
 import jakarta.persistence.*;
+import org.jspecify.annotations.Nullable;
 
 import java.time.Instant;
 import java.util.Objects;
@@ -27,7 +28,7 @@ public class GameSession {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "invitation_id", updatable = false)
-    private Invitation invitation;
+    private @Nullable Invitation invitation;
 
     @Column(
             name = "session_token_hash",
@@ -38,7 +39,7 @@ public class GameSession {
     private byte[] sessionTokenHash;
 
     @Column(name = "player_alias", length = 50)
-    private String playerAlias;
+    private @Nullable String playerAlias;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
@@ -68,16 +69,16 @@ public class GameSession {
     private Instant accessExpiresAt;
 
     @Column(name = "completed_at")
-    private Instant completedAt;
+    private @Nullable Instant completedAt;
 
     protected GameSession() {
     }
 
     public GameSession(
             Campaign campaign,
-            Invitation invitation,
+            @Nullable Invitation invitation,
             byte[] sessionTokenHash,
-            String playerAlias,
+            @Nullable String playerAlias,
             Difficulty difficulty,
             long generationSeed,
             Instant accessExpiresAt
@@ -209,11 +210,11 @@ public class GameSession {
         return campaign;
     }
 
-    public Invitation getInvitation() {
+    public @Nullable Invitation getInvitation() {
         return invitation;
     }
 
-    public String getPlayerAlias() {
+    public @Nullable String getPlayerAlias() {
         return playerAlias;
     }
 
@@ -241,7 +242,7 @@ public class GameSession {
         return accessExpiresAt;
     }
 
-    public Instant getCompletedAt() {
+    public @Nullable Instant getCompletedAt() {
         return completedAt;
     }
 }

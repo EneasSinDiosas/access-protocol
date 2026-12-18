@@ -1,5 +1,6 @@
 package io.github.eneassindiosas.accessprotocol.security.token;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 
 import java.nio.charset.StandardCharsets;
@@ -59,7 +60,7 @@ public class OpaqueTokenService {
         }
     }
 
-    public boolean isValidFormat(String token) {
+    public boolean isValidFormat(@Nullable String token) {
         return token != null
                 && TOKEN_PATTERN.matcher(token).matches();
     }
