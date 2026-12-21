@@ -57,7 +57,20 @@ class DatabaseSchemaIntegrationTests {
                             (name, slug, visibility, generation_mode, theme_key)
                         VALUES
                             ('Test campaign', 'private-test',
-                             'PRIVATE', 'FIXED', 'terminal')
+                             'PRIVATE', 'PROCEDURAL', 'terminal')
+                        """)
+        );
+    }
+
+    @Test
+    void shouldRejectFixedGenerationForPrivateCampaigns() {
+
+        assertThrows(DataIntegrityViolationException.class, () ->
+                jdbc.update("""
+                        INSERT INTO campaigns
+                            (name, visibility, generation_mode, theme_key)
+                        VALUES
+                            ('Test campaign', 'PRIVATE', 'FIXED', 'terminal')
                         """)
         );
     }
@@ -125,7 +138,7 @@ class DatabaseSchemaIntegrationTests {
         return jdbc.queryForObject("""
                 INSERT INTO campaigns
                     (name, visibility, generation_mode, theme_key)
-                VALUES ('Test campaign', 'PRIVATE', 'FIXED', 'terminal')
+                VALUES ('Test campaign', 'PRIVATE', 'PROCEDURAL', 'terminal')
                 RETURNING id
                 """, UUID.class);
     }

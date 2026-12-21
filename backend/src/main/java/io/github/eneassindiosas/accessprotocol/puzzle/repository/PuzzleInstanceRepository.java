@@ -2,8 +2,8 @@ package io.github.eneassindiosas.accessprotocol.puzzle.repository;
 
 import io.github.eneassindiosas.accessprotocol.puzzle.entity.PuzzleInstance;
 import io.github.eneassindiosas.accessprotocol.puzzle.entity.PuzzleStatus;
-import org.springframework.data.jpa.repository.JpaRepository;
 import org.jspecify.annotations.NullMarked;
+import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
 import java.util.Optional;
@@ -32,5 +32,10 @@ public interface PuzzleInstanceRepository
     List<PuzzleInstance> findAllByGameSession_IdAndStatus(
             UUID gameSessionId,
             PuzzleStatus status
+    );
+
+    List<PuzzleInstance>
+    findAllByGameSession_IdOrderByCampaignPuzzle_PositionAscPhaseNumberAsc(
+            UUID gameSessionId
     );
 }

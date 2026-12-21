@@ -16,6 +16,7 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.security.SecureRandom;
@@ -110,24 +111,54 @@ public class GameSessionService {
     }
 
     /**
-     * Authorizes access to an existing session without exposing
-     * whether an unauthorized session exists.
+     * Authorizes read access to an existing session.
      * Completed sessions remain accessible for reward retrieval.
      */
     @Transactional(readOnly = true)
     public GameSession requireSession(
-            UUID sessionId,
-            String token
+            @Nullable UUID sessionId,
+            @Nullable String token
     ) {
-        if (sessionId == null || !tokenService.isValidFormat(token)) {
+        return requireAuthorizedSession(sessionId, token, false);
+    }
+
+    /**
+     * Authorizes and locks a session for progression updates.
+     * The caller must provide an active transaction.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public GameSession requireSessionForUpdate(
+            @Nullable UUID sessionId,
+            @Nullable String token
+    ) {
+        return requireAuthorizedSession(sessionId, token, true);
+    }
+
+    private GameSession requireAuthorizedSession(
+            @Nullable UUID sessionId,
+            @Nullable String token,
+            boolean lockForUpdate
+    ) {
+        if (sessionId == null
+                || token == null
+                || !tokenService.isValidFormat(token)) {
             throw new AccessDeniedException(INVALID_SESSION);
         }
 
-        GameSession session = gameSessionRepository
-                .findBySessionTokenHash(tokenService.hash(token))
-                .orElseThrow(() ->
-                        new AccessDeniedException(INVALID_SESSION)
-                );
+        byte[] tokenHash = tokenService.hash(token);
+
+        GameSession session = (
+                lockForUpdate
+                        ? gameSessionRepository.findByIdAndSessionTokenHash(
+                        sessionId,
+                        tokenHash
+                )
+                        : gameSessionRepository.findBySessionTokenHash(
+                        tokenHash
+                )
+        ).orElseThrow(() ->
+                new AccessDeniedException(INVALID_SESSION)
+        );
 
         if (!sessionId.equals(session.getId())
                 || session.hasExpiredAt(Instant.now())

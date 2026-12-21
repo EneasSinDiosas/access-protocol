@@ -73,7 +73,7 @@ class PersistenceIntegrationTests {
                 "Private campaign",
                 null,
                 CampaignVisibility.PRIVATE,
-                GenerationMode.FIXED,
+                GenerationMode.PROCEDURAL,
                 "terminal"
         );
 
@@ -170,7 +170,7 @@ class PersistenceIntegrationTests {
                 "Private test campaign",
                 null,
                 CampaignVisibility.PRIVATE,
-                GenerationMode.FIXED,
+                GenerationMode.PROCEDURAL,
                 "terminal"
         );
 
