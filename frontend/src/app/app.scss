@@ -1,0 +1,62 @@
+.terminal {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: clamp(20px, 5vw, 48px);
+}
+
+header {
+  margin-bottom: 32px;
+  border-bottom: 1px solid #35673e;
+  padding-bottom: 16px;
+}
+
+h1 {
+  margin: 0;
+  color: #8dff9d;
+  font-size: clamp(24px, 5vw, 38px);
+  letter-spacing: 0.06em;
+}
+
+h2 {
+  margin-top: 0;
+}
+
+section {
+  display: grid;
+  gap: 14px;
+  padding: 22px;
+  background: #101914;
+  border: 1px solid #35673e;
+}
+
+input,
+select,
+button {
+  width: 100%;
+  min-height: 44px;
+  padding: 12px;
+  color: inherit;
+  background: #080d0a;
+  border: 1px solid #5c9b65;
+}
+
+button {
+  cursor: pointer;
+  background: #15371d;
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.error {
+  color: #ff8585;
+  border: 1px solid #b84242;
+  padding: 12px;
+}
+
+progress {
+  width: 100%;
+  accent-color: #8dff9d;
+}
