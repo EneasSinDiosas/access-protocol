@@ -1,10 +1,9 @@
 package io.github.eneassindiosas.accessprotocol.campaign.entity;
 
 /**
- * Defines whether campaign puzzles are predefined
- * or procedurally generated.
+ * All campaigns generate puzzles procedurally using a per-session seed,
+ * regardless of their visibility or theme.
  */
 public enum GenerationMode {
-    FIXED,
     PROCEDURAL
 }
